@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高职实训技能闯关 PK · 小智语音互动版</title>
+<script>window.XZ_TOKEN = "__XZ_TOKEN__";</script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: "Microsoft YaHei UI", sans-serif; color: #f8fafc;
+    background: radial-gradient(circle at 20% 10%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+    display: flex; flex-direction: column; align-items: center; }
+  header { width: 100%; max-width: 1040px; display: flex; justify-content: space-between; align-items: center; padding: 18px 24px 8px; flex-wrap: wrap; gap: 12px; }
+  h1 { font-size: 22px; margin: 0; }
+  h1 small { display: block; font-size: 12px; font-weight: 400; color: #94a3b8; margin-top: 2px; }
+  .stats { display: flex; gap: 10px; align-items: center; }
+  .stat { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 6px 14px; text-align: center; min-width: 82px; }
+  .stat b { display: block; font-size: 22px; }
+  .stat span { font-size: 11px; color: #c7d2fe; }
+  .mute-btn { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 14px; }
+
+  .stage { flex: 1; width: 100%; max-width: 1040px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 10px 24px 28px; }
+  .levels { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .levels button { font-family: inherit; font-size: 14px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 8px 16px; cursor: pointer; color: #e2e8f0; background: rgba(255,255,255,.07); }
+  .levels button.on { background: linear-gradient(135deg, #2563eb, #7c3aed); border-color: transparent; color: #fff; font-weight: 700; }
+
+  .timer { width: 100%; height: 10px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+  .timer i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #22d3ee, #818cf8); transition: width .25s linear; }
+
+  .q-card { width: 100%; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 20px; padding: 24px 28px; backdrop-filter: blur(8px); }
+  .q-num { font-size: 13px; color: #93c5fd; margin-bottom: 8px; font-weight: 600; }
+  .question { font-size: clamp(22px, 3vw, 30px); font-weight: 700; line-height: 1.5; min-height: 68px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  @media (max-width: 720px) { .opts { grid-template-columns: 1fr; } }
+  .opt-btn {
+    text-align: left; font-family: inherit; font-size: 17px; padding: 15px 18px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); color: #f8fafc; cursor: pointer;
+    transition: transform .12s, background .15s, border-color .15s;
+  }
+  .opt-btn:hover { background: rgba(59,130,246,.22); border-color: #60a5fa; transform: translateY(-1px); }
+  .opt-btn.good { background: rgba(34,197,94,.28); border-color: #4ade80; color: #dcfce7; }
+  .opt-btn.bad { background: rgba(239,68,68,.28); border-color: #f87171; animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+  .explain { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: rgba(16,185,129,.14); border: 1px solid rgba(16,185,129,.35); color: #a7f3d0; font-size: 14.5px; display: none; }
+  .explain.show { display: block; }
+
+  .ctrl-row { display: flex; gap: 12px; align-items: center; }
+  .go-btn { font-family: inherit; font-size: 18px; border: none; border-radius: 14px; padding: 12px 30px; cursor: pointer; color: #fff; background: linear-gradient(135deg, #2563eb, #7c3aed); font-weight: 700; box-shadow: 0 8px 24px rgba(37,99,235,.4); }
+  .voice { min-height: 28px; font-size: 16px; color: #c7d2fe; }
+  .voice b { color: #fde68a; }
+  .stars { font-size: 28px; min-height: 36px; letter-spacing: 5px; }
+  .hint { font-size: 13px; color: #94a3b8; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏆 <span id="quizTitle">高职实训技能闯关 PK</span><small id="quizSub">Python / AI 编程实训 · 语音直答</small></h1>
+  <div class="stats">
+    <div class="stat"><b id="score">0</b><span>得分</span></div>
+    <div class="stat"><b id="combo">0</b><span>连对</span></div>
+    <div class="stat"><b id="left">90</b><span>剩余秒</span></div>
+    <button class="mute-btn" id="muteBtn" title="开关离线音效">🔊 音效</button>
+  </div>
+</header>
+
+<div class="stage">
+  <div class="levels" id="levels"></div>
+  <div class="timer"><i id="bar"></i></div>
+  <div class="q-card">
+    <div class="q-num" id="qNum">准备开始</div>
+    <div class="question" id="question">选择关卡后点击“开始闯关”，或对小智说“开始玩游戏”！</div>
+    <div class="opts" id="opts"></div>
+    <div class="explain" id="explain"></div>
+  </div>
+  <div class="ctrl-row">
+    <button class="go-btn" id="go">🚀 开始闯关</button>
+  </div>
+  <div class="voice" id="voice">🎙️ 语音口令：直接喊“选 A / 选 B / 选 C / 选 D”或“第 1 个 / 下一题”即可答题。</div>
+  <div class="stars" id="stars"></div>
+  <div class="hint">键盘快捷：A / B / C / D 或 1 / 2 / 3 / 4 作答 · 连续答对得分翻倍 · 支持在设置中心导入任意专业题库</div>
+</div>
+
+<script>
+(function () {
+  const TOKEN = window.XZ_TOKEN;
+  const $ = (id) => document.getElementById(id);
+  let quiz = { title: '高职实训技能闯关', levels: [] };
+  let lvIdx = 0, qList = [], qPos = 0, cur = null;
+  let score = 0, combo = 0, left = 90, totalSec = 90, timer = null, playing = false, locked = false, muted = false;
+
+  // ------------------------------------------------------------ 离线 Web Audio 音效
+  let audioCtx = null;
+  function beep(freqs, dur, type) {
+    if (muted) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      freqs.forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.08);
+        gain.gain.setValueAtTime(0.14, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + dur);
+      });
+    } catch (_e) {}
+  }
+  $('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = muted ? '🔇 静音' : '🔊 音效'; };
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function renderLevels() {
+    $('levels').innerHTML = (quiz.levels || []).map((lv, i) =>
+      `<button class="${i === lvIdx ? 'on' : ''}" data-lv="${i}">${lv.name}（${(lv.questions || []).length}题）</button>`
+    ).join('');
+  }
+
+  function renderQuestion() {
+    locked = false;
+    $('explain').className = 'explain';
+    $('explain').textContent = '';
+    if (!qList.length) {
+      qList = shuffle(((quiz.levels[lvIdx] || {}).questions) || []);
+      qPos = 0;
+    }
+    if (qPos >= qList.length) { qList = shuffle(qList); qPos = 0; }
+    cur = qList[qPos++];
+    if (!cur) return;
+    $('qNum').textContent = `${(quiz.levels[lvIdx] || {}).name || ''} · 第 ${qPos} / ${qList.length} 题`;
+    $('question').textContent = cur.q;
+    $('opts').innerHTML = (cur.options || []).map((opt, idx) => {
+      const letter = ['A', 'B', 'C', 'D'][idx] || String(idx + 1);
+      return `<button class="opt-btn" data-ans="${letter}">${opt.replace(/</g, '&lt;')}</button>`;
+    }).join('');
+  }
+
+  function choose(letter) {
+    if (!playing || !cur || locked) return;
+    const ans = String(letter || '').toUpperCase();
+    const btns = Array.from(document.querySelectorAll('#opts .opt-btn'));
+    const hit = btns.find((b) => b.dataset.ans === ans);
+    if (!hit) return;
+    locked = true;
+    const rightAns = String(cur.ans || 'A').toUpperCase();
+    if (ans === rightAns) {
+      hit.classList.add('good');
+      combo += 1;
+      score += 10 * Math.min(combo, 5);
+      $('stars').textContent = '⭐'.repeat(Math.min(combo, 8));
+      beep(combo >= 3 ? [523, 659, 784, 1046] : [523, 784], 0.22, 'triangle');
+      if (cur.explain) { $('explain').textContent = '✅ 解析：' + cur.explain; $('explain').classList.add('show'); }
+      setTimeout(() => { if (playing) renderQuestion(); }, 1350);
+    } else {
+      hit.classList.add('bad');
+      const rightBtn = btns.find((b) => b.dataset.ans === rightAns);
+      if (rightBtn) rightBtn.classList.add('good');
+      combo = 0;
+      $('stars').textContent = '';
+      beep([260, 190], 0.25, 'sawtooth');
+      if (cur.explain) { $('explain').textContent = `❌ 正确答案：${rightAns}｜${cur.explain}`; $('explain').classList.add('show'); }
+      setTimeout(() => { if (playing) renderQuestion(); }, 2000);
+    }
+    $('score').textContent = score;
+    $('combo').textContent = combo;
+  }
+
+  function start() {
+    const lv = quiz.levels[lvIdx];
+    if (!lv || !(lv.questions || []).length) return;
+    qList = shuffle(lv.questions);
+    qPos = 0; score = 0; combo = 0; left = totalSec; playing = true;
+    $('score').textContent = 0; $('combo').textContent = 0; $('stars').textContent = ''; $('left').textContent = left;
+    $('bar').style.width = '100%';
+    $('go').textContent = '⏭ 跳过 / 下一题';
+    renderQuestion();
+    clearInterval(timer);
+    timer = setInterval(() => {
+      left -= 1;
+      $('left').textContent = left;
+      $('bar').style.width = (left / totalSec * 100) + '%';
+      if (left <= 0) finish();
+    }, 1000);
+  }
+
+  function finish() {
+    playing = false; clearInterval(timer);
+    beep([523, 659, 784, 1046], 0.35, 'triangle');
+    const rank = score >= 300 ? '🏆 技能标兵' : score >= 150 ? '🥈 实训能手' : score >= 60 ? '🥉 继续冲刺' : '💪 再来一局';
+    $('qNum').textContent = '本轮挑战结束';
+    $('question').innerHTML = `最终得分：<b>${score}</b> 分　${rank}`;
+    $('opts').innerHTML = '';
+    $('explain').className = 'explain';
+    $('go').textContent = '🔄 再来一局';
+  }
+
+  $('go').onclick = () => { if (!playing) start(); else renderQuestion(); };
+  $('levels').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-lv]');
+    if (!b) return;
+    lvIdx = Number(b.dataset.lv);
+    renderLevels();
+    qList = [];
+    if (playing) renderQuestion();
+  });
+  $('opts').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-ans]');
+    if (b) choose(b.dataset.ans);
+  });
+  document.addEventListener('keydown', (e) => {
+    const k = e.key.toUpperCase();
+    if (['A', 'B', 'C', 'D'].includes(k)) choose(k);
+    else if (['1', '2', '3', '4'].includes(k)) choose(['A', 'B', 'C', 'D'][Number(k) - 1]);
+  });
+
+  // ------------------------------------------------------------ 解析语音答题口令（严格匹配明确口令，避免普通英文字母或反问误判）
+  function parseVoiceChoice(text) {
+    let raw = String(text || '').trim();
+    if (!raw) return null;
+    // 排除明显疑问句和否定选项
+    if (/[吗呢？?]|对不对|是不是/.test(raw) && !/(?:选|我选|答案是)/.test(raw)) return null;
+    let t = raw.toUpperCase().replace(/\s+/g, '');
+    t = t.replace(/(?:不选|不是|排除)[ABCD1234]/g, '');
+    // 1. 单独一个字母口令（如 "A" / "B。"）
+    let m = t.match(/^([ABCD])[.。！!]?$/);
+    if (m) return m[1];
+    // 2. 明确带“选/选择/答案是/X项/X选项”触发词（不会把 C盘、AI、PDF、CodeBuddy 误判为选项）
+    m = t.match(/(?:选|选择|我选|答案是|答案选|选选项)([ABCD])(?![A-Z])/);
+    if (m) return m[1];
+    m = t.match(/(?:^|[^A-Z])([ABCD])(?:项|选项)/);
+    if (m) return m[1];
+    // 3. 明确序号口令
+    if (/(?:第一|第1|选1|1号)/.test(t)) return 'A';
+    if (/(?:第二|第2|选2|2号)/.test(t)) return 'B';
+    if (/(?:第三|第3|选3|3号)/.test(t)) return 'C';
+    if (/(?:第四|第4|选4|4号)/.test(t)) return 'D';
+    // 4. 判断题（仅当当前题确实只有 2 个选项时）
+    if (cur && Array.isArray(cur.options) && cur.options.length === 2) {
+      if (/^(?:选)?(?:正确|对的|对)[.。！!]?$/.test(t)) return 'A';
+      if (/^(?:选)?(?:错误|不对|错的|错)[.。！!]?$/.test(t)) return 'B';
+    }
+    return null;
+  }
+
+  const seen = new Set();
+  let ready = false;
+  function connect() {
+    const es = new EventSource('/api/events?token=' + encodeURIComponent(TOKEN) + '&since=0');
+    es.onmessage = (ev) => {
+      let p; try { p = JSON.parse(ev.data); } catch (_e) { return; }
+      for (const m of p.messages || []) {
+        if (seen.has(m.id)) continue;
+        seen.add(m.id);
+        if (!ready || m.role !== 'user') continue;
+        const text = m.text || '';
+        $('voice').innerHTML = `🎙️ 听到：<b>${text.replace(/</g, '&lt;')}</b>`;
+        if (/(开始|再来一局|开始游戏|开始闯关)/.test(text) && !playing) { start(); continue; }
+        if (/(换一题|下一题|跳过)/.test(text) && playing) { renderQuestion(); continue; }
+        const ch = parseVoiceChoice(text);
+        if (ch) choose(ch);
+      }
+      ready = true;
+    };
+    es.onerror = () => {
+      es.close();
+      fetch('/api/health', { headers: { 'X-XZ-Token': TOKEN } }).then((r) => {
+        const last = Number(sessionStorage.getItem('xzReloadTs') || 0);
+        if (r.status === 403 && Date.now() - last > 10000 && !playing) {
+          sessionStorage.setItem('xzReloadTs', String(Date.now()));
+          location.replace(location.pathname);
+        }
+      }).catch(() => {});
+      setTimeout(connect, 3000);
+    };
+  }
+
+  async function init() {
+    try {
+      const r = await fetch('/api/quiz?token=' + encodeURIComponent(TOKEN)).then((x) => x.json());
+      if (r && r.ok && r.quiz) quiz = r.quiz;
+    } catch (_e) {}
+    $('quizTitle').textContent = quiz.title || '高职实训技能闯关 PK';
+    $('quizSub').textContent = quiz.subtitle || '高职实训 · 语音直答';
+    renderLevels();
+    connect();
+    if (new URLSearchParams(location.search).get('autostart') === '1') start();
+  }
+  init();
+})();
+</script>
+</body>
+</html>

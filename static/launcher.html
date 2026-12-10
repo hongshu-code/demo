@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小智硬件 × 电脑智能操控控制台 V5.0</title>
+<script>window.XZ_TOKEN = "__XZ_TOKEN__";</script>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --soft: #f8fafc; --border: #e2e8f0;
+    --text: #0f172a; --muted: #64748b; --primary: #2563eb; --primary-dk: #1d4ed8;
+    --ok: #16a34a; --warn: #d97706; --bad: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Microsoft YaHei UI", "PingFang SC", -apple-system, sans-serif;
+  }
+  button, input, select { font-family: inherit; }
+
+  header {
+    background: #0b1220; color: #fff; padding: 14px 22px; display: flex;
+    align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0;
+  }
+  .h-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .h-sub { font-size: 12px; color: #94a3b8; }
+
+  .stepper {
+    background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 22px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex-shrink: 0;
+  }
+  .step-tab {
+    display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 11px;
+    border: 1px solid var(--border); background: var(--soft); cursor: pointer; text-align: left;
+    transition: all .15s;
+  }
+  .step-tab.locked { opacity: .5; cursor: not-allowed; }
+  .step-tab.active { border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+  .step-tab.done .step-num { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid #cbd5e1;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .step-tab.active .step-num { border-color: var(--primary); color: var(--primary); }
+  .step-meta b { display: block; font-size: 12.5px; }
+  .step-meta small { font-size: 11px; color: var(--muted); }
+
+  .ready-banner {
+    margin: 12px 22px 0; padding: 10px 14px; border-radius: 11px;
+    background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+    display: none; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px;
+  }
+  .ready-banner.show { display: flex; }
+
+  main { flex: 1; overflow-y: auto; padding: 16px 22px 22px; }
+  .card {
+    display: none; background: var(--card); border: 1px solid var(--border);
+    border-radius: 15px; padding: 20px 22px; box-shadow: 0 4px 18px rgba(15,23,42,.05);
+  }
+  .card.active { display: block; }
+  .card h2 { margin: 0 0 6px; font-size: 17px; }
+  .card-desc { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+
+  .check-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .check-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 14px; border-radius: 11px; background: var(--soft); border: 1px solid var(--border);
+  }
+  .check-item b { font-size: 13.5px; display: block; }
+  .check-item small { font-size: 12px; color: var(--muted); }
+  .pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #e2e8f0; color: #334155; white-space: nowrap; }
+  .pill.ok { background: #dcfce7; color: #15803d; }
+  .pill.warn { background: #fef3c7; color: #b45309; }
+  .pill.bad { background: #fee2e2; color: #b91c1c; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+  .field input[type=text], .field input[type=password], .field input[type=number], .field select {
+    width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); font-size: 13px; background: #fff;
+  }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--soft); color: var(--text);
+    border-radius: 9px; padding: 8px 15px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { background: #e2e8f0; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-dk); }
+  .btn.success { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); gap: 10px; }
+  .hint-msg { font-size: 12.5px; color: var(--primary); }
+
+  details.sub-box { border: 1px solid var(--border); border-radius: 11px; padding: 10px 14px; background: var(--soft); margin-top: 10px; }
+  details.sub-box summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+
+  .status-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .st-card { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .st-card small { color: var(--muted); display: block; font-size: 11.5px; }
+  .st-card b { font-size: 13px; display: block; margin-top: 3px; }
+
+  .log-box {
+    background: #0b1220; color: #e2e8f0; border-radius: 12px; padding: 12px; height: 240px;
+    overflow-y: auto; font: 12px/1.55 Consolas, "Microsoft YaHei", monospace; white-space: pre-wrap; word-break: break-all;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="h-title">🎙️ 小智硬件 × 电脑智能操控控制台（高职技能竞赛版）</div>
+  <div class="h-sub">V5.0 · 逐级核验向导 · 高分屏矢量版</div>
+</header>
+
+<div class="stepper" id="stepper">
+  <button class="step-tab active" data-step="1" onclick="goStep(1)">
+    <span class="step-num">1</span>
+    <span class="step-meta"><b>环境与实训素材</b><small id="s1Sub">检测中…</small></span>
+  </button>
+  <button class="step-tab locked" data-step="2" onclick="goStep(2)">
+    <span class="step-num">2</span>
+    <span class="step-meta"><b>CodeBuddy 登录</b><small id="s2Sub">等待第 1 步</small></span>
+  </button>
+  <button class="step-tab locked" data-step="3" onclick="goStep(3)">
+    <span class="step-num">3</span>
+    <span class="step-meta"><b>接入点与提示词</b><small id="s3Sub">等待第 2 步</small></span>
+  </button>
+  <button class="step-tab locked" data-step="4" onclick="goStep(4)">
+    <span class="step-num">4</span>
+    <span class="step-meta"><b>启动竞赛服务</b><small id="s4Sub">等待第 3 步</small></span>
+  </button>
+</div>
+
+<div class="ready-banner" id="readyBanner">
+  <span>✅ 检测到已完成赛前基础配置（环境、登录、配置均就绪），可直接跳转第 ④ 步启动服务。</span>
+  <button class="btn success" onclick="jumpToStep4()">⚡ 直接去第 ④ 步启动</button>
+</div>
+
+<main>
+  <!-- Step 1 -->
+  <section class="card active" id="card1">
+    <h2>① 检查离线环境与实训演示素材</h2>
+    <p class="card-desc">确认内置 Python 引擎、CodeBuddy CLI 与桌面《五子棋代码排错 &amp; 实训数据》素材包已就绪。</p>
+    <div class="check-list">
+      <div class="check-item"><div><b>内置 Python 3.10 运行时（含 Tkinter 图形库）</b><small id="pyDetail">检测中…</small></div><span class="pill ok" id="pyPill">检测中</span></div>
+      <div class="check-item"><div><b>内置 CodeBuddy 多模型智能体引擎</b><small id="cliDetail">检测中…</small></div><span class="pill" id="cliPill">检测中</span></div>
+      <div class="check-item"><div><b>桌面演示素材包（待修复五子棋.py / 考核表 / 操作手册 / 花名册 / 闯关题库）</b><small id="matDetail">检测中…</small></div><span class="pill" id="matPill">检测中</span></div>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="regenMaterials()">🔄 重新生成高职实训素材</button>
+      <button class="btn" onclick="openDir('materials')">📁 查看桌面素材目录</button>
+    </div>
+    <div class="card-foot">
+      <span class="hint-msg" id="hint1"></span>
+      <button class="btn primary" id="next1" onclick="confirmStep(1)">确认无误，进入第 ② 步 →</button>
+    </div>
+  </section>
+
+  <!-- Step 2 -->
+  <section class="card" id="card2">
+    <h2>② CodeBuddy 账号扫码登录</h2>
+    <p class="card-desc">换新电脑首次使用需微信/腾讯云扫码一次。登录验证通过后，控制台会自动关闭弹出的 CodeBuddy 命令行窗口。</p>
+    <div class="check-list">
+      <div class="check-item">
+        <div><b id="loginTitle">正在检测本地登录状态…</b><small id="loginDetail">如未登录，请点击右侧按钮扫码；登录完成后将自动关窗并亮绿灯。</small></div>
+        <span class="pill" id="loginPill">待验证</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn primary" onclick="launchLogin()">🔑 一键唤起扫码登录（成功自动关窗）</button>
+      <button class="btn" onclick="testCli()">🧪 验证 AI 连通性</button>
+    </div>
+    <div class="card-foot">
+      <button class="btn" onclick="goStep(1)">← 上一步</button>
+      <span class="hint-msg" id="hint2"></span>
+      <div class="row">
+        <button class="btn" onclick="confirmStep(2, true)" title="若暂在离线环境演示快车道工具，可先跳过">跳过（仅用本地工具）</button>
+        <button class="btn primary" id="next2" onclick="confirmStep(2, false)" disabled>确认已连通，进入第 ③ 步 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3 -->
+  <section class="card" id="card3">
+    <h2>③ 配置小智 MCP 接入点与总控提示词</h2>
+    <p class="card-desc">填入 xiaozhi.me 设备的 MCP 接入点并复制最新 V5 云端总控提示词；若暂不连硬件，可勾选“离线排练模式”。</p>
+    <div class="field">
+      <label>小智 MCP 接入点（wss://api.xiaozhi.me/mcp/?token=...）</label>
+      <div class="row">
+        <input type="text" id="endpointInput" style="flex:1" placeholder="wss://api.xiaozhi.me/mcp/?token=...">
+        <button class="btn" onclick="pasteEndpoint()">📋 粘贴</button>
+      </div>
+    </div>
+    <div class="field">
+      <label style="display:flex;align-items:center;gap:8px;font-weight:500;">
+        <input type="checkbox" id="offlineModeChk"> 离线排练模式（暂不连小智云端，仅启动本地网页工作台供舞台彩排）
+      </label>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>默认模型调度策略</label>
+        <select id="modelSelect"></select>
+      </div>
+      <div class="field">
+        <label>小智云端角色提示词（V5 高职版）</label>
+        <button class="btn" style="width:100%" onclick="copyCloudPrompt()">📄 一键复制 V5 角色提示词</button>
+      </div>
+    </div>
+
+    <details class="sub-box">
+      <summary>📧 邮箱与通讯录快捷设置（可选，可在网页端随时改）</summary>
+      <div class="grid2" style="margin-top:10px">
+        <div class="field"><label>SMTP 服务器</label><input type="text" id="smtpHost"></div>
+        <div class="field"><label>端口</label><input type="number" id="smtpPort"></div>
+        <div class="field"><label>发件邮箱</label><input type="text" id="mailSender"></div>
+        <div class="field"><label>SMTP 授权码</label><input type="password" id="mailCode"></div>
+        <div class="field"><label>通讯录：我的邮箱</label><input type="text" id="cMe"></div>
+        <div class="field"><label>通讯录：专业教研室</label><input type="text" id="cDept"></div>
+      </div>
+    </details>
+
+    <div class="card-foot">
+      <button class="btn" onclick="goStep(2)">← 上一步</button>
+      <span class="hint-msg" id="hint3"></span>
+      <button class="btn primary" onclick="saveAndNext3()">💾 保存配置，进入启动页 →</button>
+    </div>
+  </section>
+
+  <!-- Step 4 -->
+  <section class="card" id="card4">
+    <h2>④ 启动竞赛语音操控服务与实时工作台</h2>
+    <p class="card-desc">启动后会自动打开双栏操控工作台（左侧三方对话流 + 右侧实时进度与成果舞台）。</p>
+    <div class="status-strip">
+      <div class="st-card"><small>核心工作台</small><b id="stCore">⚪ 未启动</b></div>
+      <div class="st-card"><small>USB 语音镜像</small><b id="stSerial">🔌 等待检测</b></div>
+      <div class="st-card"><small>小智云端 MCP</small><b id="stPipe">⚪ 未连接</b></div>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn success" id="btnStart" onclick="startService()">🚀 启动竞赛语音服务</button>
+      <button class="btn danger" id="btnStop" onclick="stopService()" disabled>⏹️ 停止服务</button>
+      <button class="btn primary" onclick="openWeb()">🌐 打开网页工作台</button>
+      <button class="btn" onclick="openDir('root')">📂 打开小智AI目录</button>
+    </div>
+    <div class="log-box" id="logBox">等待启动…</div>
+    <div class="card-foot">
+      <button class="btn" onclick="goStep(3)">← 返回修改配置</button>
+      <span class="hint-msg" id="hint4">提示：网页左下角 ⚙️ 设置中心支持热更新音色、串口和素材</span>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  const TOKEN = window.XZ_TOKEN;
+  const $ = (id) => document.getElementById(id);
+  let curStep = 1;
+  let unlocked = 1;
+  let passed = { 1: false, 2: false, 3: false };
+  let autoPrompted = false;
+
+  async function api(path, body) {
+    const r = await fetch(path, {
+      method: body !== undefined ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json', 'X-XZ-Token': TOKEN },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    return r.json();
+  }
+
+  function renderStepper() {
+    document.querySelectorAll('.step-tab').forEach((el) => {
+      const s = Number(el.dataset.step);
+      el.classList.toggle('active', s === curStep);
+      el.classList.toggle('locked', s > unlocked);
+      el.classList.toggle('done', !!passed[s]);
+    });
+    for (let i = 1; i <= 4; i++) {
+      $('card' + i).classList.toggle('active', i === curStep);
+    }
+  }
+
+  window.goStep = (s) => {
+    if (s > unlocked) return;
+    curStep = s;
+    renderStepper();
+  };
+
+  window.jumpToStep4 = () => {
+    unlocked = 4;
+    passed[1] = passed[2] = passed[3] = true;
+    curStep = 4;
+    renderStepper();
+  };
+
+  window.confirmStep = (s, skipOk) => {
+    if (s === 1 && !window._envReady) { $('hint1').textContent = '⚠️ 请先确保 Python、CLI 与素材就绪'; return; }
+    if (s === 2 && !window._loginOk && !skipOk) { $('hint2').textContent = '⚠️ 请先完成扫码登录或验证连通性'; return; }
+    passed[s] = true;
+    unlocked = Math.max(unlocked, s + 1);
+    curStep = s + 1;
+    renderStepper();
+  };
+
+  window.regenMaterials = async () => {
+    $('hint1').textContent = '⏳ 正在生成高职 Python 实训素材…';
+    const r = await api('/api/launcher/regen-materials', {});
+    $('hint1').textContent = r.ok ? '✅ 高职实训素材已生成到桌面 小智AI/素材' : ('❌ ' + r.message);
+    refreshState();
+  };
+
+  window.launchLogin = async () => {
+    $('hint2').textContent = '⏳ 正在打开扫码登录窗口，完成后将自动关闭 CMD 窗口…';
+    const r = await api('/api/launcher/login', {});
+    if (!r.ok) $('hint2').textContent = '❌ ' + r.message;
+  };
+
+  window.testCli = async () => {
+    $('loginPill').className = 'pill warn';
+    $('loginPill').textContent = '测试中…';
+    $('hint2').textContent = '⏳ 正在探测 CodeBuddy AI 连通性…';
+    const r = await api('/api/launcher/test-cli', {});
+    $('hint2').textContent = r.message || '';
+    refreshState();
+  };
+
+  window.pasteEndpoint = async () => {
+    try {
+      const txt = (await navigator.clipboard.readText()).trim();
+      if (txt) $('endpointInput').value = txt;
+    } catch (_e) {}
+  };
+
+  window.copyCloudPrompt = async () => {
+    const r = await api('/api/launcher/cloud-prompt');
+    if (!r.ok) { $('hint3').textContent = '❌ ' + r.message; return; }
+    try { await navigator.clipboard.writeText(r.text); } catch (_e) {}
+    $('hint3').textContent = r.mirror_mode ? '✅ 已复制提示词（串口镜像版）' : '✅ 已复制 V5 云端角色提示词，去 xiaozhi.me 粘贴保存';
+  };
+
+  window.saveAndNext3 = async () => {
+    const ep = $('endpointInput').value.trim();
+    const offline = $('offlineModeChk').checked;
+    if (!offline && (!ep || ep.includes('请替换为') || !ep.startsWith('ws'))) {
+      $('hint3').textContent = '⚠️ 请填入真实的 wss:// 接入点，或勾选“离线排练模式”';
+      return;
+    }
+    const r = await api('/api/launcher/save-config', {
+      mcp_endpoint: ep,
+      offline_rehearsal: offline,
+      locked_startup_model: $('modelSelect').value,
+      email: {
+        smtp_host: $('smtpHost').value.trim(),
+        smtp_port: Number($('smtpPort').value || 465),
+        sender: $('mailSender').value.trim(),
+        auth_code: $('mailCode').value.trim(),
+        contacts: { '我的邮箱': $('cMe').value.trim(), '专业教研室': $('cDept').value.trim() },
+      },
+    });
+    if (r.ok) {
+      $('hint3').textContent = '✅ 配置已保存';
+      confirmStep(3);
+    } else {
+      $('hint3').textContent = '❌ ' + r.message;
+    }
+  };
+
+  window.startService = async () => {
+    $('btnStart').disabled = true;
+    const r = await api('/api/launcher/start', {});
+    if (!r.ok) { $('btnStart').disabled = false; $('hint4').textContent = '❌ ' + r.message; }
+  };
+  window.stopService = async () => { await api('/api/launcher/stop', {}); };
+  window.openWeb = async () => { await api('/api/launcher/open-web', {}); };
+  window.openDir = async (kind) => { await api('/api/launcher/open-dir', { kind }); };
+
+  let loadedCfg = false;
+  async function refreshState() {
+    let st;
+    try { st = await api('/api/launcher/state'); } catch (_e) { return; }
+    if (!st || !st.ok) return;
+
+    // Step 1
+    $('pyDetail').textContent = st.python_ver;
+    $('pyPill').className = 'pill ok'; $('pyPill').textContent = '已就绪';
+    $('cliDetail').textContent = st.cli_path || '未找到 bin/codebuddy.exe';
+    $('cliPill').className = 'pill ' + (st.cli_path ? 'ok' : 'bad');
+    $('cliPill').textContent = st.cli_path ? '内置引擎就绪' : '缺失';
+    $('matDetail').textContent = st.materials_dir;
+    $('matPill').className = 'pill ' + (st.materials_ready ? 'ok' : 'warn');
+    $('matPill').textContent = st.materials_ready ? '实训素材已就绪' : '等待生成';
+    window._envReady = !!(st.cli_path && st.materials_ready);
+    $('next1').disabled = !window._envReady;
+    $('s1Sub').textContent = window._envReady ? '已就绪' : '待准备';
+
+    // Step 2
+    window._loginOk = !!st.login_verified;
+    $('next2').disabled = !window._loginOk;
+    if (st.login_verified) {
+      $('loginTitle').textContent = '🟢 CodeBuddy 已通过连通验证' + (st.login_auto_closed ? '（已自动关闭登录弹窗）' : '');
+      $('loginPill').className = 'pill ok'; $('loginPill').textContent = '已连通';
+      $('s2Sub').textContent = '已连通';
+    } else if (st.login_probing) {
+      $('loginTitle').textContent = '⏳ 正在检测本地登录与连通状态…';
+      $('loginPill').className = 'pill warn'; $('loginPill').textContent = '验证中';
+      $('s2Sub').textContent = '验证中…';
+    } else if (st.login_dir_exists) {
+      $('loginTitle').textContent = '🟡 检测到本地配置目录，请点击“验证 AI 连通性”或扫码';
+      $('loginPill').className = 'pill warn'; $('loginPill').textContent = '待验证';
+      $('s2Sub').textContent = '待验证';
+    } else {
+      $('loginTitle').textContent = '🟡 首次在本机使用，请点击下方一键扫码登录';
+      $('loginPill').className = 'pill warn'; $('loginPill').textContent = '未登录';
+      $('s2Sub').textContent = '未登录';
+    }
+
+    // Step 3 填充一次配置
+    if (!loadedCfg && st.config) {
+      loadedCfg = true;
+      const cfg = st.config;
+      $('endpointInput').value = cfg.mcp_endpoint || '';
+      $('offlineModeChk').checked = !!cfg.offline_rehearsal;
+      const ms = cfg.models || [];
+      $('modelSelect').innerHTML = `<option value="">自动匹配（按教学任务路由）</option>` +
+        ms.map((m) => `<option value="${m.id}">${m.display || m.id}</option>`).join('');
+      $('modelSelect').value = cfg.locked_startup_model || '';
+      const em = cfg.email || {};
+      $('smtpHost').value = em.smtp_host || 'smtp.qq.com';
+      $('smtpPort').value = em.smtp_port || 465;
+      $('mailSender').value = em.sender || '';
+      $('mailCode').value = em.auth_code || '';
+      $('cMe').value = (em.contacts || {})['我的邮箱'] || '';
+      $('cDept').value = (em.contacts || {})['专业教研室'] || (em.contacts || {})['教研组'] || '';
+    }
+    $('s3Sub').textContent = st.config_ready ? '已配置' : '待填写';
+
+    // 如果前3步均已就绪，允许直达第4步
+    if (!autoPrompted && window._envReady && window._loginOk && st.config_ready) {
+      autoPrompted = true;
+      passed[1] = passed[2] = passed[3] = true;
+      unlocked = 4;
+      $('readyBanner').classList.add('show');
+      renderStepper();
+    }
+
+    // Step 4 运行态与日志
+    const running = !!st.service_running;
+    $('btnStart').disabled = running;
+    $('btnStop').disabled = !running;
+    $('s4Sub').textContent = running ? '运行中' : '未启动';
+    const h = st.health || null;
+    $('stCore').textContent = h ? '🟢 在线 (' + (h.url || '') + ')' : (running ? '🟡 启动中…' : '⚪ 未启动');
+    const ser = (h && h.serial) || {};
+    $('stSerial').textContent = ser.connected ? `🟢 ${ser.port} 已连接` : (h ? '🟡 未连 USB 线' : '🔌 待检测');
+    const pipe = (h && h.pipe) || {};
+    $('stPipe').textContent = pipe.online ? '🟢 已连接小智云端' : (st.config && st.config.offline_rehearsal ? '🟡 离线排练模式' : (running ? '🟡 连接中…' : '⚪ 未连接'));
+
+    if (Array.isArray(st.logs)) {
+      const box = $('logBox');
+      const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+      box.textContent = st.logs.length ? st.logs.join('\n') : '等待启动…';
+      if (atBottom) box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  refreshState();
+  setInterval(refreshState, 1200);
+  setInterval(() => fetch('/api/launcher/heartbeat?token=' + encodeURIComponent(TOKEN), { method: 'POST' }).catch(() => {}), 1500);
+  window.addEventListener('beforeunload', () => {
+    try { navigator.sendBeacon('/api/launcher/shutdown?token=' + encodeURIComponent(TOKEN)); } catch (_e) {}
+  });
+})();
+</script>
+</body>
+</html>

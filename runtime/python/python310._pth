@@ -1,0 +1,9 @@
+.
+DLLs
+Lib
+Lib\site-packages
+Lib\site-packages\win32
+Lib\site-packages\win32\lib
+Lib\site-packages\Pythonwin
+..\..
+import site

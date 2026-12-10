@@ -1,0 +1,365 @@
+{
+  "mcp_endpoint": "wss://api.xiaozhi.me/mcp/?token=请替换为你的小智MCP接入点Token",
+  "offline_rehearsal": false,
+  "enable_hud": false,
+  "use_system_proxy": false,
+  "web_console_port": 8765,
+  "auto_open_web_console": true,
+  "xiaozhi_console_url": "https://xiaozhi.me",
+  "locked_startup_model": "",
+  "workbuddy_cli_candidates": [
+    "codebuddy",
+    "workbuddy"
+  ],
+  "custom_cli_path": "",
+  "cli_timeout_seconds": 600,
+  "default_routing_mode": "auto",
+  "materials_dir": "~/Desktop/小智AI/素材",
+  "delivery_dir": "~/Desktop/小智AI/成品",
+  "fallback_cache_dir": "./fallback_cache",
+  "users": {
+    "active": "user1",
+    "list": [
+      {
+        "id": "user1",
+        "name": "队员1（硬件与总控调度）",
+        "voice_tag": "小智默认音色",
+        "color": "#2563eb"
+      },
+      {
+        "id": "user2",
+        "name": "队员2（代码排错与开发）",
+        "voice_tag": "工程调试",
+        "color": "#0d9488"
+      },
+      {
+        "id": "user3",
+        "name": "队员3（场景应用与展示）",
+        "voice_tag": "实测验收",
+        "color": "#7c3aed"
+      }
+    ]
+  },
+  "models": [
+    {
+      "id": "Hy4 flash",
+      "display": "Hy4 flash (混元极速 0.00x)",
+      "cli_id": "hy4-flash",
+      "aliases": [
+        "hy4 flash",
+        "hy4-flash",
+        "hy4flash",
+        "混元极速",
+        "混元flash",
+        "混元四极速"
+      ]
+    },
+    {
+      "id": "Hy4",
+      "display": "Hy4 (腾讯混元4)",
+      "cli_id": "hy4-preview",
+      "aliases": [
+        "hy4",
+        "混元4",
+        "混元四",
+        "混元"
+      ]
+    },
+    {
+      "id": "DeepSeek-V4.1-Flash",
+      "cli_id": "deepseek-v4.1-flash",
+      "display": "DeepSeek-V4.1-Flash (数理分析)",
+      "aliases": [
+        "deepseek-v4.1-flash",
+        "deepseek",
+        "深度求索",
+        "v4.1",
+        "4.1"
+      ]
+    },
+    {
+      "id": "GLM-5.3-FlashX",
+      "display": "GLM-5.3-FlashX (智谱增强极速)",
+      "aliases": [
+        "glm-5.3-flashx",
+        "flashx",
+        "5.3x",
+        "五点三x"
+      ]
+    },
+    {
+      "id": "GLM-5.3-Flash",
+      "cli_id": "glm-5.3-flash",
+      "display": "GLM-5.3-Flash (订阅优先极速)",
+      "aliases": [
+        "glm-5.3-flash",
+        "glm5.3",
+        "5.3",
+        "五点三",
+        "智谱极速",
+        "智谱flash"
+      ]
+    },
+    {
+      "id": "GLM-5.4",
+      "display": "GLM-5.4 (智谱旗舰主力)",
+      "aliases": [
+        "glm-5.4",
+        "glm5.4",
+        "5.4",
+        "五点四",
+        "智谱旗舰",
+        "智谱5.4",
+        "智谱",
+        "glm"
+      ]
+    },
+    {
+      "id": "Kimi-K2.5",
+      "display": "Kimi-K2.5 (长文档教案)",
+      "aliases": [
+        "kimi-k2.5",
+        "kimi",
+        "k2.5",
+        "月之暗面"
+      ]
+    },
+    {
+      "id": "MiniMax-M3.1-Flash",
+      "display": "MiniMax-M3.1-Flash (多模态极速)",
+      "aliases": [
+        "minimax-m3.1-flash",
+        "m3.1",
+        "三点一",
+        "minimax极速"
+      ]
+    },
+    {
+      "id": "MiniMax-M4",
+      "display": "MiniMax-M4 (音视频创意旗舰)",
+      "aliases": [
+        "minimax-m4",
+        "m4",
+        "稀宇m4",
+        "minimax4",
+        "minimax"
+      ]
+    },
+    {
+      "id": "MiniMax-M3",
+      "display": "MiniMax-M3",
+      "aliases": [
+        "minimax-m3",
+        "m3",
+        "稀宇m3"
+      ]
+    },
+    {
+      "id": "Xiaomi MiMo-V2.6-Pro",
+      "display": "Xiaomi MiMo-V2.6-Pro (小米多模态)",
+      "aliases": [
+        "xiaomi mimo-v2.6-pro",
+        "mimo",
+        "xiaomi",
+        "小米",
+        "2.6"
+      ]
+    },
+    {
+      "id": "Step-5",
+      "display": "Step-5 (阶跃星辰5)",
+      "aliases": [
+        "step-5",
+        "step5",
+        "阶跃星辰",
+        "阶跃"
+      ]
+    },
+    {
+      "id": "Space-Bunny",
+      "display": "Space-Bunny (太空兔)",
+      "aliases": [
+        "space-bunny",
+        "space bunny",
+        "bunny",
+        "太空兔"
+      ]
+    }
+  ],
+  "task_routing_rules": [
+    {
+      "category": "学情考核与数据分析",
+      "model_id": "DeepSeek-V4.1-Flash",
+      "keywords": [
+        "成绩",
+        "考核",
+        "达标率",
+        "平时分",
+        "均分",
+        "及格",
+        "分数",
+        "学情",
+        "excel",
+        "表格",
+        "统计",
+        "柱状图",
+        "折线图",
+        "饼图",
+        "对比图",
+        "数据分析",
+        "薄弱"
+      ]
+    },
+    {
+      "category": "课件PPT与复杂编排",
+      "model_id": "GLM-5.4",
+      "keywords": [
+        "ppt",
+        "课件",
+        "幻灯片",
+        "演示文稿"
+      ]
+    },
+    {
+      "category": "长文档教案与实训工单",
+      "model_id": "Kimi-K2.5",
+      "keywords": [
+        "教案",
+        "操作卡",
+        "任务书",
+        "工单",
+        "实训手册",
+        "讲义",
+        "试卷",
+        "测验",
+        "阅读",
+        "教材",
+        "汇总报告"
+      ]
+    },
+    {
+      "category": "图片与微课音视频制作",
+      "model_id": "MiniMax-M4",
+      "keywords": [
+        "视频",
+        "音频",
+        "微课",
+        "配音",
+        "图片",
+        "画",
+        "海报",
+        "插画",
+        "多媒体"
+      ]
+    }
+  ],
+  "fallback_default_model": "Hy4 flash",
+  "fallback_backup_model": "Hy4",
+  "catch_all": {
+    "models": [
+      "Hy4 flash",
+      "Hy4"
+    ],
+    "wait_seconds": 6,
+    "timeout_seconds": 300
+  },
+  "stats_minutes_saved": {
+    "create_text_file": 1,
+    "control_music": 1,
+    "open_target": 1,
+    "convert_to_pdf": 2,
+    "search_files": 3,
+    "send_email": 3,
+    "polish_text": 5,
+    "classroom_tool": 2,
+    "ask_workbuddy": 5,
+    "generate_image": 10,
+    "write_document": 15,
+    "run_workbuddy_task": 20
+  },
+  "demo_script": [
+    {"label": "硬件语音镜像连通", "say": "你好小智，准备开始电脑操控演示", "tool": "chat"},
+    {"label": "操作手册秒转PDF", "say": "把五子棋实训操作手册转成PDF", "tool": "convert_to_pdf"},
+    {"label": "后台生成主题海报", "say": "画一张Python编程与AI硬件协同的科技感海报", "tool": "generate_image"},
+    {"label": "语音修五子棋Bug并运行", "say": "诊断并修复素材里的五子棋代码斜线不判胜Bug，修好后打开运行", "tool": "run_workbuddy_task"},
+    {"label": "语音开启技能闯关", "say": "打开技能闯关游戏，开始玩", "tool": "open_target"},
+    {"label": "课堂点名与记分写表", "say": "随机点名两个同学，给陈思语加5分", "tool": "classroom_tool"},
+    {"label": "数据图表自动绘制", "say": "分析24级软件1班Python实训考核表并画达标率诊断图", "tool": "run_workbuddy_task"},
+    {"label": "流式起草汇报邮件", "say": "帮我起草一封项目阶段汇报邮件", "tool": "write_document"},
+    {"label": "万能兜底操控电脑", "say": "帮我看看电脑C盘还剩多少空间", "tool": "ask_workbuddy"},
+    {"label": "一键生成执行战报", "say": "汇总生成今天的任务执行战报", "tool": "get_latest_delivery_summary"}
+  ],
+  "serial": {
+    "enabled": true,
+    "port": "auto",
+    "baud": 115200
+  },
+  "tts_announce": true,
+  "tts": {
+    "enabled": true,
+    "voice": "",
+    "rate": 0,
+    "volume": 100
+  },
+  "text_lane": {
+    "document": "Kimi-K2.5",
+    "polish": "GLM-5.3-Flash",
+    "timeout_seconds": 300,
+    "export_docx": true
+  },
+  "image_generation": {
+    "text_to_image_model": "hunyuan-image-v3.0",
+    "agent_model": "",
+    "force_enable": true
+  },
+  "email": {
+    "smtp_host": "smtp.qq.com",
+    "smtp_port": 465,
+    "sender": "",
+    "auth_code": "",
+    "sender_name": "小智AI实训助教",
+    "contacts": {
+      "我的邮箱": "",
+      "专业教研室": "",
+      "企业导师": ""
+    }
+  },
+  "music_dirs": [
+    "~/Music",
+    "./sample_materials/music"
+  ],
+  "music_online_search_url": "https://music.163.com/#/search/m/?s={q}",
+  "default_search_url": "https://www.baidu.com/s?wd={q}",
+  "everything": {
+    "exe_path": "",
+    "es_path": "",
+    "fallback_roots": []
+  },
+  "site_aliases": [
+    {"names": ["豆包", "doubao"], "url": "https://www.doubao.com"},
+    {"names": ["吾爱作业网", "作业网", "52zy"], "url": "https://www.52zy.com"},
+    {"names": ["国家职业教育智慧教育平台", "职业教育平台", "智慧职教", "国家智慧教育平台", "智慧教育平台"], "url": "https://vocational.smartedu.cn"},
+    {"names": ["百度", "baidu"], "url": "https://www.baidu.com", "search_url": "https://www.baidu.com/s?wd={q}"},
+    {"names": ["浏览器"], "url": "https://www.baidu.com", "search_url": "https://www.baidu.com/s?wd={q}"},
+    {"names": ["必应", "bing"], "url": "https://www.bing.com", "search_url": "https://www.bing.com/search?q={q}"},
+    {"names": ["哔哩哔哩", "B站", "bilibili"], "url": "https://www.bilibili.com", "search_url": "https://search.bilibili.com/all?keyword={q}"},
+    {"names": ["中国大学MOOC", "中国大学慕课", "慕课", "mooc"], "url": "https://www.icourse163.org", "search_url": "https://www.icourse163.org/search.htm?search={q}"},
+    {"names": ["学习通", "超星"], "url": "https://www.chaoxing.com"},
+    {"names": ["知网", "cnki"], "url": "https://www.cnki.net"},
+    {"names": ["网易云音乐", "网易云"], "url": "https://music.163.com", "search_url": "https://music.163.com/#/search/m/?s={q}"},
+    {"names": ["小智后台", "小智控制台", "xiaozhi"], "url": "https://xiaozhi.me"},
+    {"names": ["技能闯关", "课堂游戏", "口算游戏", "口算闯关", "闯关游戏", "小游戏", "玩游戏", "游戏"], "url": "/game"},
+    {"names": ["工作台", "对话台"], "url": "/"}
+  ],
+  "app_aliases": [
+    {"names": ["PyCharm", "pycharm"], "cmd": "pycharm64.exe"},
+    {"names": ["记事本", "notepad"], "cmd": "notepad.exe"},
+    {"names": ["计算器"], "cmd": "calc.exe"},
+    {"names": ["画图"], "cmd": "mspaint.exe"},
+    {"names": ["资源管理器", "此电脑", "我的电脑"], "cmd": "explorer.exe"},
+    {"names": ["WPS", "wps文字"], "cmd": "wps.exe"},
+    {"names": ["WPS表格"], "cmd": "et.exe"},
+    {"names": ["WPS演示"], "cmd": "wpp.exe"},
+    {"names": ["Everything"], "cmd": "Everything.exe"}
+  ]
+}
